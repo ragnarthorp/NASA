@@ -52,4 +52,4 @@ Textareitir styðja markdown og það birtist eins á vefnum og í PDF: `**feitt
 
 ## Fallafræði
 
-`fallafraedi/index.html` er sjálfstætt námsverkfæri í stærðfræði (kaflar 9.1 Föll og 9.2 Ferlar falla). Í miðjunni er kartesískt hnitakerfi þar sem nemandinn skrifar föll með ritli (veldi, rætur, brot, tölugildi, stuðlar með sleðum), rekur x → y á ferlinum, prófar lóðrétta línuprófið, skoðar gildistöflu, örvarit, núllstöðvar, topp- og botnpunkta og leysir æfingar.
+`fallafraedi/index.html` er sjálfstætt námsverkfæri í stærðfræði (kaflar 9.1 Föll og 9.2 Ferlar falla). Í miðjunni er kartesískt hnitakerfi þar sem nemandinn skrifar föll með ritli (veldi, rætur, brot, tölugildi, stuðlar með sleðum), rekur x → y á ferlinum, prófar lóðrétta línuprófið, skoðar gildistöflu, örvarit, núllstöðvar, topp- og botnpunkta og leysir æfingar. Flipinn „Úr bókinni“ geymir dæmin úr æfingum 9.1–9.3 með yfirferð og lausnum.

@@ -154,6 +154,28 @@ ul.sp .m{white-space:nowrap}
 .rt{white-space:nowrap}.rad{border-top:1.4px solid currentColor;padding:0 .12em;margin-left:.04em}
 sup{font-size:.68em;line-height:0}
 @media(max-width:600px){#info{top:auto;bottom:60px}#coord{display:none}.mach{grid-template-columns:minmax(0,1fr);justify-items:start}.mach .arr{transform:rotate(90deg)}.io{font-size:16px}}
+[hidden]{display:none!important}
+.tag.n{color:var(--mut)}
+details.bk{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--paper)}
+details.bk[open]{background:var(--panel)}
+details.bk summary{font-weight:400;font-size:17px}
+details.bk summary .m{white-space:nowrap}
+.eqr{display:grid;grid-template-columns:2em minmax(0,1fr);gap:2px 8px;align-items:center;padding:10px 0 4px;border-top:1px solid var(--line);margin-top:8px}
+.eqr .ans,.eqr .fb{grid-column:2;margin:4px 0}
+.eq{font-size:19px;overflow-x:auto;white-space:nowrap;padding-block:4px}
+.vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:8px 0}
+.vv{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.vv input,.sol{width:6.5em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:16px}
+.sol{width:11em}
+ul.bkfb{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
+ul.bkfb li{padding:6px 10px;border-radius:8px;background:var(--paper);overflow-x:auto}
+ul.bkfb li.ok{background:var(--okbg)}ul.bkfb li.no{background:var(--badbg)}
+.shps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.shp{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--paper)}
+.shp svg{width:100%;height:auto;background:var(--panel);border-radius:6px;display:block}
+.shp .ans{margin:6px 0}.shp .ans button,.eqr .ans button,.gr button{min-height:34px;padding:2px 10px;font-size:14px}
+.gr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.itb{flex-basis:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -225,6 +247,7 @@ sup{font-size:.68em;line-height:0}
         <button role="tab" id="tb1" aria-controls="t1" aria-selected="true">9.1 Föll</button>
         <button role="tab" id="tb2" aria-controls="t2" aria-selected="false">9.2 Ferlar falla</button>
         <button role="tab" id="tb3" aria-controls="t3" aria-selected="false">Æfingar</button>
+        <button role="tab" id="tb4" aria-controls="t4" aria-selected="false">Úr bókinni</button>
       </div>
 
       <div role="tabpanel" id="t1" aria-labelledby="tb1">
@@ -305,6 +328,16 @@ sup{font-size:.68em;line-height:0}
         <div class="ex" id="e1"></div>
         <div class="ex" id="e2"></div>
         <div class="ex" id="e3"></div>
+      </div>
+
+      <div role="tabpanel" id="t4" aria-labelledby="tb4" hidden>
+        <p>Dæmin úr æfingum 9.1 til 9.3. Opnaðu dæmi, svaraðu og athugaðu. <b>Sýna á grafi</b> setur dæmið í hnitakerfið í stað fallanna sem þar eru.</p>
+        <div class="row" role="group" aria-label="Æfing">
+          <button class="chip" data-sec="9.1" aria-pressed="true">Æfing 9.1</button>
+          <button class="chip" data-sec="9.2" aria-pressed="false">Æfing 9.2</button>
+          <button class="chip" data-sec="9.3" aria-pressed="false">Æfing 9.3</button>
+        </div>
+        <div id="bk"></div>
       </div>
     </section>
   </div>
@@ -430,7 +463,7 @@ function R(n,sub){
     if(o==='/') return `<span class="fr"><span>${go(a)}</span><span>${go(b)}</span></span>`;
     if(o==='^') return `${wrap(a,prec(a)<6)}<sup>${go(b)}</sup>`;
     const fb=first(b);
-    const numR=sub!=null||(fb.k==='n'&&!fb.sym)||prec(b)<2;
+    const numR=sub!=null||(fb.k==='n'&&!fb.sym&&prec(b)>=2);
     const sym=(nd.imp&&!numR)?'':'·';
     return `${wrap(a,prec(a)<1.5)}${sym}${wrap(b,prec(b)<2)}`;
   }
@@ -439,11 +472,28 @@ function R(n,sub){
 
 /* ---------- ástand ---------- */
 const FNAMES=['f','g','h','p','q','r'];
+const sg=(t0,t1,fx,fy)=>({t0,t1,fx,fy});
 const RELS={
-  hringur:{label:'x² + y² = 9',name:'hringurinn',t0:0,t1:2*Math.PI,fx:t=>3*Math.cos(t),fy:t=>3*Math.sin(t)},
-  liggjandi:{label:'x = y²',name:'x = y²',t0:-6,t1:6,fx:t=>t*t,fy:t=>t},
-  lodrett:{label:'x = 2',name:'línan x = 2',t0:-400,t1:400,fx:()=>2,fy:t=>t,vert:2}
+  hringur:{label:'x² + y² = 9',name:'hringurinn',segs:[sg(0,2*Math.PI,t=>3*Math.cos(t),t=>3*Math.sin(t))]},
+  liggjandi:{label:'x = y²',segs:[sg(-6,6,t=>t*t,t=>t)],vx:1},
+  lodrett:{label:'x = 2',name:'línan x = 2',vert:2,vx:2,segs:[sg(-400,400,()=>2,t=>t)]},
+  b1c:{label:'(x + 2)³ + (y − 3)² = 8',vx:-2,segs:[sg(-9,9,t=>Math.cbrt(8-t*t)-2,t=>t+3)]},
+  b1d:{label:'x = 3',vert:3,vx:3,segs:[sg(-400,400,()=>3,t=>t)]},
+  b1g:{label:'x³ = y²',vx:1,segs:[sg(-12,12,t=>Math.cbrt(t*t),t=>t)]},
+  b1i:{label:'y − 2 = x/y',vx:3,segs:[sg(-8,10,t=>t*t-2*t,t=>t)]},
+  b1k:{label:'x = (y + 2)(y + 3)',vx:2,segs:[sg(-12,7,t=>(t+2)*(t+3),t=>t)]},
+  b3a:{label:'x² + 2x + 4 − 5y² − 6y = 0',vx:0,segs:[1,-1].map(k=>sg(-30,30,t=>t,t=>(-6+k*Math.sqrt(36+20*(t*t+2*t+4)))/10))},
+  b3b:{label:'y(x + 2) = y(y + 2)',vx:2,segs:[sg(-60,60,t=>t,()=>0),sg(-60,60,t=>t,t=>t)]},
+  b3d:{label:'x = 5',vert:5,vx:5,segs:[sg(-400,400,()=>5,t=>t)]},
+  ma:{label:'Mynd a',tag:'mynd 1a',fn:true,vx:-1,why:'Hver lóðrétt lína sker ferilinn í einum punkti.',segs:[sg(-3.6,2.9,t=>t,t=>.35*t*(t+3)*(t-2))]},
+  mb:{label:'Mynd b',tag:'mynd 1b',vx:1.6,why:'Lóðrétt lína í gegnum sporöskjuna sker hana í tveimur punktum.',segs:[sg(0,2*Math.PI,t=>1.6+1.4*Math.cos(t),t=>1.4+2.4*Math.sin(t))]},
+  mc:{label:'Mynd c',tag:'mynd 1c',fn:true,vx:2,why:'Lárétti kaflinn er í lagi: mörg x mega hafa sama y. Hvert x hefur samt bara eitt y.',segs:[sg(-1.5,5.5,t=>t,t=>Math.abs(t-1)+Math.abs(t-3))]},
+  md:{label:'Mynd d',tag:'mynd 1d',vx:.5,why:'S-ferillinn liggur á hlið. Lóðrétt lína nálægt y-ásnum sker hann í þremur punktum.',segs:[sg(-2.2,2.2,t=>t*t*t-3*t,t=>t)]},
+  me:{label:'Mynd e',tag:'mynd 1e',vx:-1,why:'Liggjandi fleygbogi: lóðrétt lína hægra megin við oddinn sker hann í tveimur punktum.',segs:[sg(-3,3,t=>t*t-4,t=>t)]},
+  mf:{label:'Mynd f',tag:'mynd 1f',fn:true,vx:-3,why:'Bogarnir liggja yfir sitt hvoru bilinu á x-ásnum, svo engin lóðrétt lína sker fleiri en einn punkt.',segs:[sg(0,Math.PI,t=>-4+2*Math.cos(t),t=>1.5+2*Math.sin(t)),sg(0,Math.PI,t=>2+2*Math.cos(t),t=>1.5+2*Math.sin(t))]},
+  mg:{label:'Mynd g',tag:'mynd 1g',fn:true,vx:1,why:'Tvær greinar, en hvert x hefur í mesta lagi eitt y (x = 0 hefur ekkert y).',segs:[sg(-6,-.2,t=>t,t=>1/t),sg(.2,6,t=>t,t=>1/t)]}
 };
+Object.values(RELS).forEach(r=>{if(!r.name) r.name=r.label;});
 const HOME={cx:0,cy:0,s:40};
 const S={fns:[],active:null,P:{},V:{...HOME},tool:{trace:true,vline:false,special:false},tx:2,vx:1,
   tab:{a:-3,b:3,d:1,mode:'curve',n:0},chk:null,score:{r:0,n:0},e1:null,e2:null,e3:null};
@@ -489,23 +539,24 @@ function curve(f){
   return {d,pts};
 }
 function relCurve(r){
-  const R_=RELS[r.rel];let d='';const N=700,pts=[];
-  for(let i=0;i<=N;i++){const t=R_.t0+(R_.t1-R_.t0)*i/N,px=X(R_.fx(t)),py=Y(R_.fy(t));
-    d+=(i?'L':'M')+clamp(px,-1e4,1e4).toFixed(1)+' '+clamp(py,-1e4,1e4).toFixed(1);
-    if(px>8&&px<W-8&&py>8&&py<H-8) pts.push([px,py]);}
+  let d='';const pts=[];
+  RELS[r.rel].segs.forEach(q=>{const N=700;let pen=false;
+    for(let i=0;i<=N;i++){const t=q.t0+(q.t1-q.t0)*i/N,xv=q.fx(t),yv=q.fy(t);if(!isFinite(xv)||!isFinite(yv)){pen=false;continue;}
+      const px=X(xv),py=Y(yv);d+=(pen?'L':'M')+clamp(px,-1e4,1e4).toFixed(1)+' '+clamp(py,-1e4,1e4).toFixed(1);pen=true;
+      if(px>8&&px<W-8&&py>8&&py<H-8) pts.push([px,py]);}});
   return {d,pts};
 }
 function relHits(r,Xv){
   const R_=RELS[r.rel];
   if(R_.vert!=null) return Math.abs(Xv-R_.vert)<1e-9?{inf:true,ys:[]}:{ys:[]};
-  const N=800,ys=[];let t0=R_.t0,pa=R_.fx(t0)-Xv;
-  for(let i=1;i<=N;i++){
-    const t=R_.t0+(R_.t1-R_.t0)*i/N,pb=R_.fx(t)-Xv;
-    if(pa===0) ys.push(R_.fy(t0));
-    else if(pa*pb<0){let a=t0,b=t;for(let k=0;k<50;k++){const m=(a+b)/2;((R_.fx(a)-Xv)*(R_.fx(m)-Xv)<=0)?b=m:a=m;}ys.push(R_.fy((a+b)/2));}
-    t0=t;pa=pb;
-  }
-  return {ys:ys.filter((y,i)=>ys.findIndex(z=>Math.abs(z-y)<1e-6)===i)};
+  const ys=[];
+  R_.segs.forEach(q=>{const N=800;let t0=q.t0,pa=q.fx(t0)-Xv;
+    for(let i=1;i<=N;i++){const t=q.t0+(q.t1-q.t0)*i/N,pb=q.fx(t)-Xv;
+      if(pa===0) ys.push(q.fy(t0));
+      else if(pa*pb<0){let a=t0,b=t;for(let k=0;k<50;k++){const m=(a+b)/2;((q.fx(a)-Xv)*(q.fx(m)-Xv)<=0)?b=m:a=m;}ys.push(q.fy((a+b)/2));}
+      t0=t;pa=pb;}
+    if(pa===0) ys.push(q.fy(t0));});
+  return {ys:ys.filter((y,i)=>isFinite(y)&&ys.findIndex(z=>Math.abs(z-y)<1e-6)===i)};
 }
 function vHits(){
   return S.fns.filter(o=>o.vis&&(o.rel||o.ast)).map(o=>{
@@ -558,7 +609,7 @@ function draw(){
   const ax=X(0),ay=Y(0),cax=clamp(ax,0,W),cay=clamp(ay,0,H);
   if(ay>=0&&ay<=H) g+=`<path class="ax" d="M0 ${ay}H${W-2}"/><path class="ah" d="M${W-12} ${ay-6}L${W} ${ay}L${W-12} ${ay+6}Z"/><text class="an" x="${W-14}" y="${ay-12}" text-anchor="end">x</text>`;
   if(ax>=0&&ax<=W) g+=`<path class="ax" d="M${ax} ${H}V2"/><path class="ah" d="M${ax-6} 12L${ax} 0L${ax+6} 12Z"/><text class="an" x="${ax+12}" y="20">y</text>`;
-  const tr=S.tool.trace&&A()&&A().ast,tpx=X(S.tx),tyv=tr?A().f(S.tx):NaN,tpy=isFinite(tyv)?Y(tyv):-1e9;
+  const tr=S.tool.trace&&S.tab.mode!=='points'&&A()&&A().ast,tpx=X(S.tx),tyv=tr?A().f(S.tx):NaN,tpy=isFinite(tyv)?Y(tyv):-1e9;
   const ly=clamp(ay+19,16,H-8),left=ax<40,lx=left?Math.max(ax,0)+7:Math.min(ax,W)-7;
   for(let k=Math.ceil(x0/maj);k<=Math.floor(x1/maj);k++){const v=val(k),px=X(v);if(k===0||px<14||px>W-24||(tr&&Math.abs(px-tpx)<24)) continue;g+=`<text class="tk" x="${px}" y="${ly}" text-anchor="middle">${fmt(v,6)}</text>`;}
   for(let k=Math.ceil(y0/maj);k<=Math.floor(y1/maj);k++){const v=val(k),py=Y(v);if(k===0||py<28||py>H-12||(tr&&Math.abs(py-tpy)<14)) continue;g+=`<text class="tk" x="${lx}" y="${py+4.5}" text-anchor="${left?'start':'end'}">${fmt(v,6)}</text>`;}
@@ -580,7 +631,7 @@ function draw(){
   g+=labels.join('');
 
   if(o&&o.ast&&pmode!=='curve'){
-    const xs=tableXs(),k=pmode==='points'?S.tab.n:xs.length,few=xs.length<=9;
+    const xs=tableXs(),k=pmode==='points'?S.tab.n:xs.length,few=xs.length<=9&&(S.tab.d||1)*S.V.s>=64;
     xs.slice(0,k).forEach(x=>{const y=o.f(x);if(!isFinite(y)) return;const px=X(x),py=Y(y);
       g+=`<circle class="tp2" cx="${px}" cy="${py}" r="6" style="fill:var(--c${o.col})"/>`;
       if(few&&px>0&&px<W&&py>0&&py<H) g+=`<text class="lbl ink" x="${px+9}" y="${py-9}" style="font-size:13px">${pt(x,y)}</text>`;});
@@ -735,7 +786,7 @@ function preview(o){
 function renderList(){
   $('#list').innerHTML=S.fns.map(o=>`<div class="fn${o.id===S.active?' on':''}" data-id="${o.id}" style="--c:var(--c${o.col})">
     <button class="dot${o.vis?'':' off'}" data-act="vis" aria-label="Sýna eða fela ${o.rel?'':o.name}" aria-pressed="${o.vis}"></button>
-    ${o.rel?`<div class="relrow"><span class="m">${esc(RELS[o.rel].label)}</span><span class="tag">ekki fall</span></div>`
+    ${o.rel?`<div class="relrow"><span class="m">${esc(RELS[o.rel].label)}</span><span class="tag${RELS[o.rel].tag?' n':''}">${esc(RELS[o.rel].tag||'ekki fall')}</span></div>`
       :`<label class="nm m" for="in${o.id}"><i>${o.name}</i>(<i>x</i>) =</label><input id="in${o.id}" class="in" value="${esc(o.src)}" spellcheck="false" autocomplete="off" autocapitalize="off">`}
     <button class="x" data-act="del" aria-label="Eyða">×</button>
     ${o.rel?'':`<div class="pv m" id="pv${o.id}"></div>`}</div>`).join('');
@@ -866,10 +917,10 @@ $('#gal').innerHTML=GAL.map(([n,s],i)=>`<button class="gc" data-g="${i}">${mini(
 $('#gal').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b) addFn(GAL[+b.dataset.g][1]);});
 
 /* ---------- flipar ---------- */
-const TABS=['t1','t2','t3'];
+const TABS=['t1','t2','t3','t4'];
 function openTab(id){TABS.forEach(t=>{$('#'+t).hidden=t!==id;$('#tb'+t.slice(1)).setAttribute('aria-selected',t===id);});if(id==='t3') refreshEx(true);}
 $$('[role=tab]').forEach(b=>{b.onclick=()=>openTab(b.getAttribute('aria-controls'));
-  b.onkeydown=e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;const i=TABS.indexOf(b.getAttribute('aria-controls'));const n=TABS[(i+(e.key==='ArrowRight'?1:2))%3];openTab(n);$('#tb'+n.slice(1)).focus();};});
+  b.onkeydown=e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;const i=TABS.indexOf(b.getAttribute('aria-controls'));const n=TABS[(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];openTab(n);$('#tb'+n.slice(1)).focus();};});
 
 /* ---------- æfingar ---------- */
 function goodXs(o){return shuffle([-4,-3,-2,-1,0,1,2,3,4,5]).filter(x=>{const y=o.f(x);return isFinite(y)&&Math.abs(y)<1e4;});}
@@ -916,8 +967,137 @@ $('#t3').addEventListener('click',e=>{
     S.chk={x:e3.x,y:e3.y};$('#pa').value=fmt(e3.x).replace('−','-');$('#pb').value=fmt(e3.y).replace('−','-');pcheck();schedule();}
 });
 
+/* ---------- dæmi úr bókinni ---------- */
+const BOOK={
+'9.1':[
+ {n:1,k:'txt',q:'Rissaðu graf í hnitakerfi sem augljóslega sýnir fall og annað graf sem augljóslega sýnir ekki fall.',
+  tip:'Dæmi: fleygboginn y = x² − 2 er fall, því hver lóðrétt lína sker hann í einum punkti. Hringurinn x² + y² = 9 er ekki fall. Opnaðu þau saman, dragðu lóðréttu línuna og rissaðu svo þín eigin.',load:{f:['x^2 − 2'],r:['hringur']}},
+ {n:2,k:'eq',q:'Hverjar eftirfarandi jafna lýsa y sem falli af x?',items:[
+  ['a','x = y − 3 + 2x',1,'−x + 3',null,'Leysum fyrir y: y = x − 2x + 3 = −x + 3. Eitt y fyrir hvert x.'],
+  ['b','y = x',1,'x',null,'Hvert x gefur eitt y.'],
+  ['c','(x + 2)³ + (y − 3)² = 8',0,null,'b1c','(y − 3)² = 8 − (x + 2)³, svo y = 3 ± √(8 − (x + 2)³). Plús og mínus gefa tvö y fyrir sama x, t.d. x = −2 gefur y = 3 ± √8.'],
+  ['d','x = 3',0,null,'b1d','Lóðrétt lína: x = 3 hefur óendanlega mörg y.'],
+  ['e','x = {x|y} + 2x + 1',1,'−x/(x + 1)',null,'{x|y} = −x − 1, svo y = −x/(x + 1). Eitt y fyrir hvert x í formenginu.'],
+  ['f','x(x − 3) = y',1,'x(x − 3)',null,'y er þegar einangrað: y = x² − 3x.'],
+  ['g','x³ = y²',0,null,'b1g','y = ±√(x³). Til dæmis gefur x = 1 bæði y = 1 og y = −1.'],
+  ['h','y = 0',1,'0',null,'Fastafall: hvert x gefur y = 0. Lárétt lína er fall.'],
+  ['i','y − 2 = {x|y}',0,null,'b1i','Margföldum með y: y² − 2y = x. Þá gefur x = 3 bæði y = 3 og y = −1.'],
+  ['j','y = x³ + x − 3',1,'x^3 + x − 3',null,'y er einangrað og hvert x gefur eitt y.'],
+  ['k','x = (y + 2)(y + 3)',0,null,'b1k','Liggjandi fleygbogi. x = 0 gefur bæði y = −2 og y = −3.']]},
+ {n:3,k:'val',f:'x^2 − 16',xs:['-4','4','8','√64'],c:-16,sol:[0],why:'x² − 16 = −16 gefur x² = 0, svo x = 0.'},
+ {n:4,k:'val',f:'x^2 − 2x − 3',xs:['2','-2','0'],c:-3,sol:[0,2],why:'x² − 2x − 3 = −3 gefur x² − 2x = 0, x(x − 2) = 0, svo x = 0 eða x = 2.'},
+ {n:5,k:'val',f:'x/(x − 2)',xs:['2','-2','0'],c:2,sol:[4],why:'x/(x − 2) = 2 gefur x = 2x − 4, svo x = 4.'},
+ {n:6,k:'val',f:'1/(x^2 − 2)',xs:['2','-2','0'],c:1,sol:[Math.sqrt(3),-Math.sqrt(3)],why:'1/(x² − 2) = 1 gefur x² − 2 = 1, x² = 3, svo x = √3 ≈ 1,73 eða x = −√3 ≈ −1,73.'},
+ {n:7,k:'val',f:'√(2 − x)',xs:['2','-2','0','3'],c:2,sol:[-2],why:'√(2 − x) = 2 gefur 2 − x = 4, svo x = −2.'},
+ {n:8,k:'val',f:'−x^3 − x^2 + x + 2',xs:['2','-2','0']},
+ {n:9,k:'val',f:'2x/(4 − x^2)',xs:['0','-1','-2'],c:1,sol:[-1+Math.sqrt(5),-1-Math.sqrt(5)],why:'2x = 4 − x² gefur x² + 2x − 4 = 0. Annars stigs formúlan gefur x = −1 ± √5, svo x ≈ 1,24 eða x ≈ −3,24.'}],
+'9.2':[
+ {n:1,k:'shape',q:'Hver eftirfarandi mynda lýsir falli?',items:['ma','mb','mc','md','me','mf','mg']},
+ {k:'graph',q:'Gerðu gildatöflu og teiknaðu ferla eftirfarandi falla',note:'Dæmi 12–14 sáust ekki á myndinni.',list:[[2,'−2x + 2'],[3,'x − 1'],[4,'x^2 + 2'],[5,'(x − 2)(x + 2)'],[6,'−x^2 − 2x'],[7,'√(x + 2)'],[8,'2 − √(1 − x)'],[9,'2/(x + 1)'],[10,'x/(1 − x)'],[11,'1/x^2'],[15,'2'],[16,'1/(1 − x)'],[17,'x^3 − 4x'],[18,'√(3 − x)']]}],
+'9.3':[
+ {n:1,k:'eq',q:'Hverjar eftirfarandi jafna lýsa y sem falli af x?',items:[
+  ['a','x² + 2x + 4 − 5y² − 6y = 0',0,null,'b3a','Þetta er annars stigs jafna í y: 5y² + 6y − (x² + 2x + 4) = 0. Hún hefur tvær lausnir fyrir hvert x, svo hvert x fær tvö y.'],
+  ['b','y(x + 2) = y(y + 2)',0,null,'b3b','y(x + 2) − y(y + 2) = 0 gefur y(x − y) = 0, svo y = 0 eða y = x. Til dæmis gefur x = 1 bæði y = 0 og y = 1.'],
+  ['c','x = y',1,'x',null,'Sama og y = x.'],
+  ['d','x = 5',0,null,'b3d','Lóðrétt lína: x = 5 hefur óendanlega mörg y.'],
+  ['e','x⁴ + y = 1',1,'1 − x^4',null,'y = 1 − x⁴, eitt y fyrir hvert x.']]},
+ {n:2,k:'val',f:'x^2 − 11x + 30',xs:['3','-3','10'],c:20,sol:[1,10],why:'x² − 11x + 30 = 20 gefur x² − 11x + 10 = 0, (x − 1)(x − 10) = 0, svo x = 1 eða x = 10.'},
+ {n:3,k:'val',f:'2x/(3 − x^2)',xs:['2','-2','0'],c:1,sol:[1,-3],why:'2x = 3 − x² gefur x² + 2x − 3 = 0, (x + 3)(x − 1) = 0, svo x = 1 eða x = −3.'},
+ {n:4,k:'val',f:'√(x^2 − 1)',xs:['2','-2','0'],c:-2,sol:[],why:'Kvaðratrót er aldrei neikvæð, svo engin tala gefur −2.'},
+ {n:5,k:'val',f:'x^3 − 2x^2 + x − 2',xs:['3','-3','1'],c:-2,sol:[0,1],why:'x³ − 2x² + x − 2 = −2 gefur x³ − 2x² + x = 0, x(x − 1)² = 0, svo x = 0 eða x = 1.'},
+ {k:'graph',q:'Gerðu gildatöflu og teiknaðu ferla eftirfarandi falla',list:[[6,'x^2 − 2x − 3'],[7,'2 + √x'],[8,'1/(2x + 1)'],[9,'√(x − 1)'],[10,'1/(x − 2)'],[11,'x^3 + 3x^2'],[12,'2x − 2'],[13,'x/(x + 1)'],[14,'2x^3 − 5x^2 + x + 2'],[15,'0,5x^3 + 2x^2']]}]
+};
+let bkSec='9.1';
+const eqH=t=>t.replace(/(?<!\p{L})[xy](?!\p{L})/gu,'<i>$&</i>').replace(/\{([^|}]+)\|([^}]+)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+const fx=src=>`<i>f</i>(<i>x</i>) = ${R(parse(src))}`;
+function miniRel(key){
+  const P=RELS[key].segs.map(q=>{const a=[];for(let i=0;i<=120;i++){const t=q.t0+(q.t1-q.t0)*i/120;a.push([q.fx(t),q.fy(t)]);}return a;});
+  const all=P.flat().concat([[0,0]]),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.max(Math.min(...ys),-6),y1=Math.min(Math.max(...ys),6);
+  const k=Math.min(108/(x1-x0||1),68/(y1-y0||1)),ox=60-(x0+x1)/2*k,oy=40+(y0+y1)/2*k;
+  const d=P.map(a=>a.map((p,i)=>(i?'L':'M')+(ox+p[0]*k).toFixed(1)+' '+(oy-p[1]*k).toFixed(1)).join('')).join('');
+  return `<svg viewBox="0 0 120 80" role="img" aria-label="${RELS[key].label}"><path class="mg" d="M0 ${oy.toFixed(1)}H120M${ox.toFixed(1)} 0V80"/><path class="mc" d="${d}"/></svg>`;
+}
+function bestStart(src){const a=parse(src);let best=-3,bc=-1;for(let s0=-3;s0<=3;s0++){let c=0;for(let x=s0;x<=s0+6;x++) if(isFinite(ev(a,x,S.P))) c++;if(c>bc){bc=c;best=s0;}}return best;}
+function fitView(pts){
+  const w=fig.clientWidth||600,h=fig.clientHeight||400;pts=pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).concat([[0,0]]);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=clamp(Math.min(w/(Math.max(x1-x0,4)*1.35),h/(Math.max(y1-y0,4)*1.35)),6,80);
+  return {cx:(x0+x1)/2,cy:(y0+y1)/2,s:k};
+}
+function loadSet(fs,rs=[],o={}){
+  clearInterval(timer);S.fns=[];
+  fs.forEach(t=>S.fns.push(mk(t)));rs.forEach(r=>S.fns.push(mk(null,r)));
+  const f=S.fns.find(q=>!q.rel);S.active=f?f.id:null;S.tab.mode='curve';S.chk=null;
+  Object.assign(S.tool,{trace:!!f,vline:!!o.vline,special:!!o.special});
+  if(o.tx!=null&&isFinite(o.tx)) S.tx=o.tx;if(o.vx!=null) S.vx=o.vx;
+  S.V=o.view||{...HOME};lastIn=null;paramSig=null;
+  renderList();syncParams();save();refreshEx();update();
+  if(innerWidth<960) fig.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function bkItem(p,id){
+  if(p.k==='txt') return `<details class="bk" data-id="${id}"><summary><b>${p.n}.</b> ${p.q}</summary><p class="note">${p.tip}</p><button data-bk="load">Opna á grafi</button></details>`;
+  if(p.k==='eq') return `<details class="bk"><summary><b>${p.n}.</b> ${p.q}</summary>`+p.items.map((it,j)=>`<div class="eqr" data-id="${id}" data-j="${j}"><b>${it[0]})</b><span class="m eq">${eqH(it[1])}</span>
+    <div class="ans"><button data-bk="yes">Fall</button><button data-bk="no">Ekki fall</button><button data-bk="eqshow">Sýna á grafi</button></div><p class="fb"></p></div>`).join('')+'</details>';
+  if(p.k==='val') return `<details class="bk" data-id="${id}"><summary><b>${p.n}.</b> <span class="m">${fx(p.f)}</span></summary>
+    <p>Reiknaðu fallgildin:</p><div class="vals">${p.xs.map((x,k)=>`<label class="vv"><span class="m"><i>f</i>(${R(parse(x))}) =</span><input data-k="${k}" autocomplete="off"></label>`).join('')}</div>
+    ${p.c!=null?`<p>Hvaða ${p.sol.length===1?'tala gefur':'tölur gefa'} fallgildið <span class="m"><i>y</i> = ${fmt(p.c)}</span>?</p><label class="vv"><span class="m"><i>x</i> =</span><input class="sol" autocomplete="off" aria-label="x-gildi"></label>`:''}
+    <p class="hint">Skrifaðu „ekki til“ ef fallgildið er ekki til. Aðskildu fleiri svör með semíkommu, t.d. 1; −3. Rætur má skrifa sem √3.</p>
+    <div class="row"><button class="pri" data-bk="check">Athuga</button><button data-bk="reveal">Sýna lausn</button><button data-bk="vshow">Sýna á grafi</button></div><div class="fbk"></div></details>`;
+  if(p.k==='shape') return `<details class="bk"><summary><b>${p.n}.</b> ${p.q}</summary><div class="shps">`+p.items.map((k,j)=>`<div class="shp" data-id="${id}" data-j="${j}">${miniRel(k)}<b>${k.slice(1)})</b>
+    <div class="ans"><button data-bk="syes">Fall</button><button data-bk="sno">Ekki fall</button><button data-bk="stry">Prófa</button></div><p class="fb"></p></div>`).join('')+'</div></details>';
+  return `<details class="bk"><summary>${p.q}</summary>${p.note?`<p class="hint">${p.note}</p>`:''}<p class="hint">Reiknaðu töfluna fyrst sjálf(ur), berðu hana svo saman og teiknaðu.</p>`+
+    p.list.map(([n,t],j)=>`<div class="gr" data-id="${id}" data-j="${j}"><span><b>${n}.</b> <span class="m">${fx(t)}</span></span><span class="row"><button data-bk="tbl">Gildistafla</button><button class="pri" data-bk="draw">Teikna</button></span><div class="itb scroll" hidden></div></div>`).join('')+'</details>';
+}
+function renderBook(){
+  $$('[data-sec]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sec===bkSec));
+  $('#bk').innerHTML=BOOK[bkSec].map((p,i)=>bkItem(p,`${bkSec}-${i}`)).join('');
+}
+$$('[data-sec]').forEach(b=>b.onclick=()=>{bkSec=b.dataset.sec;renderBook();});
+function setFb(el,ok,html){el.className='fb '+(ok?'ok':'no');el.innerHTML=(ok?'<b>Rétt!</b> ':'<b>Ekki alveg.</b> ')+html;}
+function bkCheck(box,p,reveal){
+  const a=parse(p.f);let h='';
+  p.xs.forEach((xs,k)=>{
+    const xv=numOf(xs),v=ev(a,xv,S.P),inp=box.querySelector(`[data-k="${k}"]`).value.trim(),lab=`<i>f</i>(${R(parse(xs))})`;
+    let ok=null;
+    if(inp){if(!isFinite(v)) ok=/ekki|óskil|engin|ekkert|∅/i.test(inp);else{const u=numOf(inp);ok=isFinite(u)&&Math.abs(u-v)<(Number.isInteger(+v.toFixed(9))?1e-9:.01);}}
+    const work=!isFinite(v)?`${lab} er ekki til: <i>x</i> = ${fmt(xv)} er ekki í formenginu`:`${lab} = ${/√/.test(xs)?`<i>f</i>(${fmt(xv)}) = `:''}${R(a,xv)} = <b>${fmt(v)}</b>`;
+    h+=`<li class="${ok===true?'ok':ok===false?'no':''}">${ok===true?'✓ ':ok===false?'✗ ':''}${reveal||ok!==null?`<span class="m">${work}</span>`:`<span class="m">${lab}</span>: svar vantar`}</li>`;
+  });
+  if(p.c!=null){
+    const inp=box.querySelector('.sol').value.trim();let ok=null;
+    if(inp){if(/engin|ekkert|ekki|∅/i.test(inp)) ok=p.sol.length===0;
+      else{const us=inp.split(/;|\s+og\s+|\s+eða\s+/i).map(t=>numOf(t.trim())).filter(v=>!isNaN(v));
+        ok=us.length===p.sol.length&&p.sol.every(q=>us.some(u=>Math.abs(u-q)<.01))&&us.every(u=>p.sol.some(q=>Math.abs(u-q)<.01));}}
+    h+=`<li class="${ok===true?'ok':ok===false?'no':''}">${ok===true?'✓ ':ok===false?'✗ ':''}${reveal||ok!==null?`<i>f</i>(<i>x</i>) = ${fmt(p.c)}: ${p.why}`:`Hvaða <i>x</i> gefa ${fmt(p.c)}: svar vantar`}</li>`;
+  }
+  box.querySelector('.fbk').innerHTML=`<ul class="bkfb">${h}</ul>`;
+}
+function tblHTML(src){
+  const a=parse(src),s0=bestStart(src),xs=[];for(let x=s0;x<=s0+6;x++) xs.push(x);
+  return `<table class="vt"><tr><th class="cx" scope="row">x</th>${xs.map(x=>`<td>${fmt(x)}</td>`).join('')}</tr><tr><th class="cy" scope="row">f(x)</th>${xs.map(x=>`<td>${fmt(ev(a,x,S.P),2)}</td>`).join('')}</tr></table>`;
+}
+$('#bk').addEventListener('click',e=>{
+  const b=e.target.closest('[data-bk]');if(!b) return;
+  const box=b.closest('[data-id]'),[sec,i]=box.dataset.id.split('-'),p=BOOK[sec][+i],j=+box.dataset.j,act=b.dataset.bk;
+  if(act==='load') loadSet(p.load.f,p.load.r,{vline:true,vx:1});
+  else if(act==='yes'||act==='no'){const it=p.items[j];setFb(box.querySelector('.fb'),(act==='yes')===!!it[2],(it[2]?'Þetta er fall. ':'Þetta er ekki fall. ')+eqH(it[5]));}
+  else if(act==='eqshow'){const it=p.items[j];if(it[2]) loadSet([it[3]],[],{vline:true,vx:1});else loadSet([],[it[4]],{vline:true,vx:RELS[it[4]].vx??1});}
+  else if(act==='check'||act==='reveal') bkCheck(box,p,act==='reveal');
+  else if(act==='vshow'){const a=parse(p.f),pts=p.xs.map(t=>{const xv=numOf(t);return [xv,ev(a,xv,S.P)];});
+    if(p.c!=null) p.sol.forEach(q=>pts.push([q,p.c]));
+    const first=pts.find(q=>isFinite(q[1]));
+    loadSet([p.f].concat(p.c!=null?[fmt(p.c).replace('−','-')]:[]),[],{special:p.c!=null,tx:first?first[0]:null,view:fitView(pts)});}
+  else if(act==='syes'||act==='sno'){const R_=RELS[p.items[j]];setFb(box.querySelector('.fb'),(act==='syes')===!!R_.fn,(R_.fn?'Fall. ':'Ekki fall. ')+R_.why);}
+  else if(act==='stry'){const k=p.items[j];loadSet([],[k],{vline:true,vx:RELS[k].vx});}
+  else if(act==='tbl'){const t=box.querySelector('.itb');t.hidden=!t.hidden;if(!t.hidden) t.innerHTML=tblHTML(p.list[j][1]);}
+  else if(act==='draw'){const src=p.list[j][1],a=parse(src),s0=bestStart(src),pts=[];for(let x=s0;x<=s0+6;x++) pts.push([x,ev(a,x,S.P)]);
+    loadSet([src],[],{view:fitView(pts)});
+    S.tab.a=s0;S.tab.b=s0+6;S.tab.d=1;$('#ta').value=s0;$('#tb').value=s0+6;$('#td').value=1;$('#pPts').click();}
+});
+
 /* ---------- ræsa ---------- */
-load();renderList();syncParams();newE2();rE2();openTab('t1');
+load();renderList();syncParams();newE2();rE2();renderBook();openTab('t1');
 S.chk=null;
 requestAnimationFrame(()=>{update();pcheck();});
 }
