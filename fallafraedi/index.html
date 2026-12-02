@@ -176,6 +176,16 @@ ul.bkfb li.ok{background:var(--okbg)}ul.bkfb li.no{background:var(--badbg)}
 .shp .ans{margin:6px 0}.shp .ans button,.eqr .ans button,.gr button{min-height:34px;padding:2px 10px;font-size:14px}
 .gr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
 .itb{flex-basis:100%}
+.card h4{font-size:16px;margin:18px 0 6px}
+table.vlt{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+.vlt th,.vlt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.vlt th{font-weight:600;color:var(--mut)}
+.vlt td.ok{color:var(--ok);font-weight:600;white-space:nowrap}.vlt td.no{color:var(--bad);font-weight:600;white-space:nowrap}
+ol.steps{margin:6px 0;padding-left:1.4em}ol.steps li{margin:2px 0}
+.vlex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.vlex button{display:grid;gap:2px;text-align:left;font-weight:400;font-size:14px;padding:10px 12px}
+.vlex b{font:400 19px var(--math)}
+ul.mis{padding-left:1.2em;margin:6px 0}ul.mis li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -192,6 +202,7 @@ ul.bkfb li.ok{background:var(--okbg)}ul.bkfb li.no{background:var(--badbg)}
       <button class="chip" data-tool="trace" aria-pressed="true">Rekja x → y</button>
       <button class="chip" data-tool="vline" aria-pressed="false">Lóðrétta línuprófið</button>
       <button class="chip" data-tool="special" aria-pressed="false">Sérstakir punktar</button>
+      <button class="chip" data-clear>Hreinsa grafið</button>
     </div>
     <div class="fig" id="fig">
       <svg id="plane" tabindex="0" role="img" aria-label="Kartesískt hnitakerfi með ferlum fallanna. Dragðu til að færa, skrunaðu til að þysja, örvalyklar færa x."></svg>
@@ -280,13 +291,33 @@ ul.bkfb li.ok{background:var(--okbg)}ul.bkfb li.no{background:var(--badbg)}
         <div class="map" id="map"></div>
 
         <h3>Lóðrétta línuprófið</h3>
-        <p>Ferill er ferill falls ef <b>engin lóðrétt lína</b> sker hann í fleiri en einum punkti. Annars hefði eitt x tvö y.</p>
-        <div class="row">
-          <button id="vlOn">Kveikja á lóðréttri línu</button>
-          <button data-rel="hringur">+ Hringur</button>
-          <button data-rel="liggjandi">+ x = y²</button>
+        <p>Fall þýðir að hvert <span class="cx">x</span> hefur aðeins <b>eitt</b> <span class="cy">y</span>. Lóðrétt lína, t.d. <span class="m"><i>x</i> = 2</span>, eru allir punktar þar sem x er 2. Þar sem hún sker ferilinn sjást því <b>öll y-gildin sem x = 2 hefur</b>.</p>
+        <div class="scroll"><table class="vlt">
+          <tr><th>Línan sker ferilinn í…</th><th>Það þýðir</th><th>Fall?</th></tr>
+          <tr><td>engum punkti</td><td>x hefur ekkert y (er ekki í formenginu)</td><td class="ok">Í lagi</td></tr>
+          <tr><td>einum punkti</td><td>x hefur eitt y</td><td class="ok">Í lagi</td></tr>
+          <tr><td>tveimur eða fleiri</td><td>x hefur fleiri en eitt y</td><td class="no">Ekki fall</td></tr>
+        </table></div>
+        <p class="note"><b>Reglan:</b> Ferill er fall ef <b>engin</b> lóðrétt lína sker hann í fleiri en einum punkti. Ein slík lína nægir til að ferillinn sé ekki fall.</p>
+        <h4>Prófaðu sjálf(ur)</h4>
+        <ol class="steps"><li>Veldu dæmi hér fyrir neðan. Það kemur í stað þess sem er á grafinu.</li><li>Dragðu rauðu línuna hægt frá vinstri til hægri yfir allan ferilinn.</li><li>Rauðu hringirnir eru skurðpunktarnir. Efst á grafinu stendur hve margir þeir eru.</li></ol>
+        <div class="vlex">
+          <button data-vlex="parab"><b><i>y</i> = <i>x</i>²</b><span>Hver lína sker í einum punkti. Fall.</span></button>
+          <button data-vlex="hringur"><b><i>x</i>² + <i>y</i>² = 9</b><span>x = 0 gefur (0, 3) og (0, −3). Ekki fall.</span></button>
+          <button data-vlex="liggjandi"><b><i>x</i> = <i>y</i>²</b><span>x = 4 gefur (4, 2) og (4, −2). Ekki fall.</span></button>
+          <button data-vlex="lodrett"><b><i>x</i> = 2</b><span>Lína ofan í línu: óendanlega margir punktar. Ekki fall.</span></button>
         </div>
+        <div class="row"><button id="vlOn">Kveikja á lóðréttri línu</button><button data-clear>Hreinsa grafið</button></div>
         <p class="note" id="vlres" style="margin-top:10px">Kveiktu á línunni og dragðu hana til hliðar á grafinu.</p>
+        <h4>Algengur misskilningur</h4>
+        <ul class="mis">
+          <li><b>Lárétt lína má skera oft.</b> Í y = x² gefa bæði x = 2 og x = −2 y = 4. Tvö x mega hafa sama y. Bannað er aðeins að eitt x hafi tvö y.</li>
+          <li><b>Láréttur kafli er í lagi.</b> Mörg x með sama y brjóta ekki regluna.</li>
+          <li><b>Göt og bil eru í lagi.</b> 1/x hefur ekkert y þegar x = 0, en er samt fall.</li>
+          <li><b>Ein lína sannar ekki neitt.</b> Prófa þarf allan ferilinn, ekki bara eina staðsetningu.</li>
+        </ul>
+        <h4>Sama hugmynd með jöfnu</h4>
+        <p>Leystu jöfnuna fyrir y. Ef útkoman hefur <b>±</b>, t.d. <span class="m"><i>y</i> = ±√<i>x</i></span>, hefur eitt x tvö y og þetta er ekki fall. Ein formúla, t.d. <span class="m"><i>y</i> = −<i>x</i> + 3</span>, þýðir fall.</p>
       </div>
 
       <div role="tabpanel" id="t2" aria-labelledby="tb2" hidden>
@@ -781,7 +812,7 @@ let raf=0;const schedule=()=>{if(!raf) raf=requestAnimationFrame(()=>{raf=0;upda
 function preview(o){
   const el=$('#pv'+o.id);if(!el) return;
   el.classList.toggle('bad',!!o.err);
-  el.innerHTML=o.err?`<span class="err">${esc(o.err)}</span>`:`<i>${o.name}</i>(<i>x</i>) = ${R(o.ast)}`;
+  el.innerHTML=o.err?(o.src.trim()?`<span class="err">${esc(o.err)}</span>`:'<span class="hint">Skrifaðu fall, t.d. 2x + 1 eða x^2 − 4</span>'):`<i>${o.name}</i>(<i>x</i>) = ${R(o.ast)}`;
 }
 function renderList(){
   $('#list').innerHTML=S.fns.map(o=>`<div class="fn${o.id===S.active?' on':''}" data-id="${o.id}" style="--c:var(--c${o.col})">
@@ -967,6 +998,31 @@ $('#t3').addEventListener('click',e=>{
     S.chk={x:e3.x,y:e3.y};$('#pa').value=fmt(e3.x).replace('−','-');$('#pb').value=fmt(e3.y).replace('−','-');pcheck();schedule();}
 });
 
+/* ---------- hreinsa ---------- */
+let undoSnap=null,undoT=0;
+const clearLabel=t=>$$('[data-clear]').forEach(b=>b.textContent=t);
+function dropUndo(){if(undoSnap){undoSnap=null;clearTimeout(undoT);clearLabel('Hreinsa grafið');}}
+function clearGraph(){
+  clearInterval(timer);
+  if(undoSnap){
+    const u=undoSnap;dropUndo();S.fns=[];
+    u.f.forEach(it=>{const o=mk(it.s,it.r);o.vis=it.v;S.fns.push(o);});
+    S.tool={...u.tool};S.chk=u.chk;S.V={...u.V};
+    const f=S.fns.find(q=>!q.rel);S.active=f?f.id:null;
+  }else{
+    undoSnap={f:S.fns.map(o=>({s:o.src,r:o.rel,v:o.vis})),tool:{...S.tool},chk:S.chk,V:{...S.V}};
+    S.fns=[];S.fns.push(mk(''));S.active=S.fns[0].id;S.chk=null;S.tab.mode='curve';
+    S.tool.vline=false;S.tool.special=false;S.V={...HOME};
+    clearLabel('Afturkalla');undoT=setTimeout(dropUndo,8000);
+  }
+  lastIn=null;paramSig=null;renderList();syncParams();save();refreshEx();schedule();
+  if(undoSnap){const el=$('#in'+S.active);el&&el.focus({preventScroll:true});}
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-clear]')) clearGraph();});
+$$('[data-vlex]').forEach(b=>b.onclick=()=>{const k=b.dataset.vlex;
+  if(k==='parab') loadSet(['x^2'],[],{vline:true,vx:1});
+  else loadSet([],[k],{vline:true,vx:{hringur:0,liggjandi:4,lodrett:2}[k]});});
+
 /* ---------- dæmi úr bókinni ---------- */
 const BOOK={
 '9.1':[
@@ -1026,7 +1082,7 @@ function fitView(pts){
   return {cx:(x0+x1)/2,cy:(y0+y1)/2,s:k};
 }
 function loadSet(fs,rs=[],o={}){
-  clearInterval(timer);S.fns=[];
+  clearInterval(timer);dropUndo();S.fns=[];
   fs.forEach(t=>S.fns.push(mk(t)));rs.forEach(r=>S.fns.push(mk(null,r)));
   const f=S.fns.find(q=>!q.rel);S.active=f?f.id:null;S.tab.mode='curve';S.chk=null;
   Object.assign(S.tool,{trace:!!f,vline:!!o.vline,special:!!o.special});
